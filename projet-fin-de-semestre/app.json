@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Medika",
+    "slug": "medika",
+    "version": "1.0.0",
+    "scheme": "medika",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.medika.app"
+    },
+    "android": {
+      "package": "com.medika.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E8F6F3",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "color": "#0D8A94"
+        }
+      ]
+    ]
+  }
+}

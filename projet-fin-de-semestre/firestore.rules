@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(data) {
+      return signedIn() && data.userId == request.auth.uid;
+    }
+
+    // A field that may be missing or null, or else a string of at most `max` characters.
+    function optionalString(data, field, max) {
+      return data.get(field, null) == null
+        || (data.get(field, null) is string && data.get(field, '').size() <= max);
+    }
+
+    function validMedication(data) {
+      return data.keys().hasAll(['userId', 'name', 'dosage', 'times', 'startDate', 'endDate'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.dosage is string && data.dosage.size() <= 60
+        && data.times is list && data.times.size() > 0 && data.times.size() <= 12
+        && data.startDate is string && data.endDate is string
+        && optionalString(data, 'notes', 1000);
+    }
+
+    // One document per dose the user acted on: taken, marked not taken, or given a note.
+    function validDose(data) {
+      return data.keys().hasAll(['userId', 'medicationId', 'scheduledAt', 'status', 'updatedAt'])
+        && data.medicationId is string && data.medicationId.size() > 0 && data.medicationId.size() <= 200
+        && data.scheduledAt is string && data.scheduledAt.size() <= 40
+        && data.status in ['pending', 'taken', 'missed']
+        && optionalString(data, 'takenAt', 40)
+        && optionalString(data, 'note', 500)
+        && data.updatedAt == request.time;
+    }
+
+    match /medications/{medicationId} {
+      allow read: if owns(resource.data);
+      allow create: if owns(request.resource.data) && validMedication(request.resource.data);
+      allow update: if owns(resource.data) && owns(request.resource.data) && validMedication(request.resource.data);
+      // Deleting a document that was never uploaded is a harmless no-op.
+      allow delete: if signedIn() && (resource == null || owns(resource.data));
+    }
+
+    match /doses/{doseId} {
+      allow read: if owns(resource.data);
+      allow create: if owns(request.resource.data) && validDose(request.resource.data);
+      allow update: if owns(resource.data) && owns(request.resource.data) && validDose(request.resource.data);
+      allow delete: if signedIn() && (resource == null || owns(resource.data));
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
