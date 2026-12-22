@@ -1,24 +1,12 @@
 # Modèle de données
 
-## SQLite (version 1)
+## SQLite (version 2)
 Table books : id, title, author, status (todo | reading | done), created_at.
 
-## Firestore
-Collection books : title, author, status, ownerId, createdAt (serverTimestamp).
+La version 2 ajoute les colonnes de synchronisation : remote_id (identifiant du document Firestore), owner_id, dirty (modification à envoyer), deleted (suppression à envoyer), revision.
 
-## Règles de sécurité (brouillon)
-Règles de sécurité (brouillon) :
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /books/{bookId} {
-      allow read: if request.auth != null && resource.data.ownerId == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
-      allow update: if request.auth != null && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
-      allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
-    }
-  }
-}
-```
-Le brouillon de règles est écrit maintenant ; vous le publierez et le testerez plus tard, avec la méthode de la séance 04.
+## Firestore
+Collection books : title, author, status, ownerId, createdAt (date de l'ajout sur l'appareil, même hors ligne), updatedAt (serverTimestamp).
+
+## Règles de sécurité
+Les règles sont dans `firestore.rules`. Seul le propriétaire (`ownerId`) lit, modifie ou supprime ses livres.

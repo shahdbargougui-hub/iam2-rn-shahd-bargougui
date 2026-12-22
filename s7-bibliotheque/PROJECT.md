@@ -20,7 +20,7 @@ Les lecteurs assidus qui veulent garder une trace de leurs lectures et recevoir 
 | Authentification Firebase | Écran de connexion avec email/mot de passe Firebase Auth |
 | Collection Firestore et règles | Collection `books` : title, author, status, ownerId, createdAt ; lecture/écriture réservées au propriétaire |
 | API REST avec TanStack Query | Open Library API (`openlibrary.org/search.json`), endpoint de recherche par titre |
-| Table SQLite et migration | Table `books` : id, title, author, status, created_at ; évolution prévue : ajout de colonne `notes` en version 2 |
+| Table SQLite et migration | Table `books` : id, title, author, status, created_at ; version 2 : colonnes de synchronisation ; évolution prévue : colonne `notes` en version 3 |
 | Redémarrage hors ligne d'un écran | Écran Accueil : la liste SQLite reste disponible sans réseau |
 | Notification locale planifiée | Rappel quotidien si un livre est en statut "reading" depuis plus de 3 jours |
 | Bonus MQTT (facultatif) | non |
